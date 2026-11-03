@@ -10,7 +10,6 @@
     "slevomat/coding-standard": "^8.31.3",
     "php-parallel-lint/php-console-highlighter": "^1.0",
     "php-parallel-lint/php-parallel-lint": "^1.2",
-    "phpcompatibility/php-compatibility": "^10.0@alpha",
     "phpstan/phpstan": "^2.1.40",
     "phpstan/phpstan-doctrine": "^2.0.18",
     "phpstan/phpstan-symfony": "^2.0.14",
