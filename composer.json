@@ -1,9 +1,11 @@
 {
   "name": "besmartand-pro/php-quality-config",
   "description": "Shared PHPCS and PHPStan configs for BeSmartAnd.Pro projects",
-  "type": "library",
+  "type": "composer-plugin",
   "license": "proprietary",
   "require": {
+    "composer-plugin-api": "^2.0",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2.1",
     "friendsoftwig/twigcs": "^6.0",
     "php": ">=8.4",
     "squizlabs/php_codesniffer": "^4.0.4",
@@ -16,8 +18,15 @@
     "symplify/phpstan-rules": "^14.13.1",
     "spaze/phpstan-disallowed-calls": "^4.8"
   },
-  "require-dev": {},
+  "require-dev": {
+    "composer/composer": "^2.8"
+  },
+  "extra": {
+    "class": "BeSmartAndPro\\PhpQualityConfig\\Plugin"
+  },
   "autoload": {
-    "psr-4": {}
+    "psr-4": {
+      "BeSmartAndPro\\PhpQualityConfig\\": "src/"
+    }
   }
 }
