@@ -40,14 +40,15 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
     {
     }
 
-    /** @return array<string, string> */
+    /** @return array<string, string|array{string, int}> */
     public static function getSubscribedEvents(): array
     {
         return [
             PackageEvents::POST_PACKAGE_INSTALL => 'onPackageInstalled',
             PackageEvents::POST_PACKAGE_UPDATE => 'onPackageInstalled',
-            ScriptEvents::POST_INSTALL_CMD => 'installConfiguration',
-            ScriptEvents::POST_UPDATE_CMD => 'installConfiguration',
+            // Let Flex apply recipes before removing their Git ignore entries.
+            ScriptEvents::POST_INSTALL_CMD => ['installConfiguration', -10],
+            ScriptEvents::POST_UPDATE_CMD => ['installConfiguration', -10],
         ];
     }
 
@@ -81,6 +82,8 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
         if ($root === false) {
             throw new RuntimeException('Cannot determine the project directory.');
         }
+
+        $this->unignoreConfigurations($root);
 
         $needsPhpcs = !$this->hasConfiguration($root, self::PHPCS_CONFIGS);
         $needsPhpstan = !$this->hasConfiguration($root, self::PHPSTAN_CONFIGS);
@@ -125,6 +128,33 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
         if ($needsPhpstan) {
             $this->createConfiguration($root, 'phpstan.neon', $neon);
         }
+    }
+
+    private function unignoreConfigurations(string $root): void
+    {
+        $file = $root . '/.gitignore';
+
+        if (!is_file($file)) {
+            return;
+        }
+
+        $contents = file_get_contents($file);
+
+        if ($contents === false) {
+            throw new RuntimeException('Cannot read ' . $file . '.');
+        }
+
+        $updated = preg_replace('~^/?(?:phpcs\.xml|phpstan\.neon) *(?:\r?\n|\z)~m', '', $contents);
+
+        if ($updated === $contents) {
+            return;
+        }
+
+        if ($updated === null || file_put_contents($file, $updated) !== strlen($updated)) {
+            throw new RuntimeException('Cannot update ' . $file . '.');
+        }
+
+        $this->io->writeError('<info>php-quality-config: removed PHPCS and PHPStan config entries from .gitignore; commit this file.</info>');
     }
 
     /** @return list<string> */

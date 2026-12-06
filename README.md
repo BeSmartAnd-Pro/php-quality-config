@@ -88,6 +88,9 @@ w CLI. Zalecane wywołanie to `php vendor/bin/phpstan analyse` z konfiguracją r
 
 Od wersji 1.2.1 plugin tworzy konfiguracje bez końcówki `.dist`.
 Istniejące konfiguracje, w tym pliki `.dist`, zachowuje bez zmian.
+Od wersji 1.2.2 instalacja usuwa z głównego `.gitignore` dokładne wpisy
+`phpcs.xml` i `phpstan.neon`, także z początkowym `/`. Zacommituj tę zmianę
+razem z konfiguracjami, żeby te same pliki trafiały do CI i do IDE.
 Dodając katalog testów po instalacji, dopisz go do obu konfiguracji.
 Usunięcie paczki pozostawia konfiguracje projektu; usuń lub zmień wtedy ich
 odwołania do paczki. `--no-plugins` wyłącza automatyczną konfigurację.

@@ -102,7 +102,15 @@ function checkNoConfigurations(string $directory, string $message): void
 try {
     $default = $workspace . '/default';
     fixture($default, $package);
+    $gitignore = $default . '/.gitignore';
+    $retainedRules = "/vendor/\r\n# phpstan.neon\r\n/fixtures/phpcs.xml\r\nphpstan.neon.dist\r\n!phpcs.xml\r\n";
+    file_put_contents($gitignore, "/phpcs.xml\r\n" . $retainedRules . 'phpstan.neon');
     run([$composer, 'update', '--no-interaction', '--no-progress', '--no-scripts'], $default);
+    check(file_get_contents($gitignore) === $retainedRules, 'Fresh installation did not remove only the intended Git ignore entries.');
+    file_put_contents($gitignore, $retainedRules . "phpcs.xml \r\n/phpstan.neon\r\n");
+    run([$composer, 'install', '--no-interaction', '--no-progress', '--no-scripts'], $default);
+    check(file_get_contents($gitignore) === $retainedRules, 'Install with existing configs did not clean up renewed Git ignore entries.');
+    echo "PASS Git ignore entries removed on fresh and repeated installs\n";
     $original = configurations($default);
     check(!file_exists($default . '/phpcs.xml.dist') && !file_exists($default . '/phpstan.neon.dist'), 'Fresh install created .dist files.');
     check(str_contains($original[0], '<file>tests</file>'), 'PHPCS must cover tests.');
@@ -203,6 +211,7 @@ CODE);
     $custom = $workspace . '/custom';
     fixture($custom, $package, ['source & code', 'spec/php'], 'tools/vendor', true);
     run([$composer, 'update', '--no-interaction', '--no-progress'], $custom);
+    check(!file_exists($custom . '/.gitignore'), 'Installation created an unnecessary .gitignore.');
     run([PHP_BINARY, 'tools/vendor/bin/phpcs'], $custom);
     run([PHP_BINARY, 'tools/vendor/bin/phpstan', 'analyse', '--no-progress'], $custom);
     echo "PASS custom vendor-dir, source/test paths and XML escaping\n";
