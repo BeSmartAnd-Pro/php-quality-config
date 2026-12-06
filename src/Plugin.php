@@ -119,11 +119,11 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
         }
 
         if ($needsPhpcs) {
-            $this->createConfiguration($root, 'phpcs.xml.dist', $xml);
+            $this->createConfiguration($root, 'phpcs.xml', $xml);
         }
 
         if ($needsPhpstan) {
-            $this->createConfiguration($root, 'phpstan.neon.dist', $neon);
+            $this->createConfiguration($root, 'phpstan.neon', $neon);
         }
     }
 

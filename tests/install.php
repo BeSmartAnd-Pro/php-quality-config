@@ -87,8 +87,8 @@ CODE);
 /** @return array{string, string} */
 function configurations(string $directory): array
 {
-    $phpcs = file_get_contents($directory . '/phpcs.xml.dist');
-    $phpstan = file_get_contents($directory . '/phpstan.neon.dist');
+    $phpcs = file_get_contents($directory . '/phpcs.xml');
+    $phpstan = file_get_contents($directory . '/phpstan.neon');
     check(is_string($phpcs) && is_string($phpstan), 'Missing generated configuration.');
 
     return [$phpcs, $phpstan];
@@ -96,7 +96,7 @@ function configurations(string $directory): array
 
 function checkNoConfigurations(string $directory, string $message): void
 {
-    check(!file_exists($directory . '/phpcs.xml.dist') && !file_exists($directory . '/phpstan.neon.dist'), $message);
+    check(!file_exists($directory . '/phpcs.xml') && !file_exists($directory . '/phpstan.neon'), $message);
 }
 
 try {
@@ -104,6 +104,7 @@ try {
     fixture($default, $package);
     run([$composer, 'update', '--no-interaction', '--no-progress', '--no-scripts'], $default);
     $original = configurations($default);
+    check(!file_exists($default . '/phpcs.xml.dist') && !file_exists($default . '/phpstan.neon.dist'), 'Fresh install created .dist files.');
     check(str_contains($original[0], '<file>tests</file>'), 'PHPCS must cover tests.');
     check(str_contains($original[1], '"tests"'), 'PHPStan must cover tests.');
     run([PHP_BINARY, 'vendor/bin/phpcs'], $default);
@@ -144,29 +145,29 @@ CODE);
     echo "PASS shared rules detect violations in tests/ for both tools\n";
 
     foreach (['.phpcs.xml', 'phpcs.xml', '.phpcs.xml.dist', 'phpcs.xml.dist'] as $name) {
-        rename($default . '/phpcs.xml.dist', $default . '/original-phpcs.xml');
+        rename($default . '/phpcs.xml', $default . '/original-phpcs.xml');
         file_put_contents($default . '/' . $name, '<ruleset name="Keep my config"/>' . "\n");
         $before = file_get_contents($default . '/' . $name);
         run([$composer, 'install', '--no-interaction', '--no-progress', '--no-scripts'], $default);
         check(file_get_contents($default . '/' . $name) === $before, 'Existing PHPCS config changed.');
-        check($name === 'phpcs.xml.dist' || !file_exists($default . '/phpcs.xml.dist'), 'Shadow PHPCS config created.');
+        check($name === 'phpcs.xml' || !file_exists($default . '/phpcs.xml'), 'Shadow PHPCS config created.');
         unlink($default . '/' . $name);
-        rename($default . '/original-phpcs.xml', $default . '/phpcs.xml.dist');
+        rename($default . '/original-phpcs.xml', $default . '/phpcs.xml');
     }
 
     foreach (['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon'] as $name) {
-        rename($default . '/phpstan.neon.dist', $default . '/original-phpstan.neon');
+        rename($default . '/phpstan.neon', $default . '/original-phpstan.neon');
         file_put_contents($default . '/' . $name, "parameters:\n    level: 8\n");
         $before = file_get_contents($default . '/' . $name);
         run([$composer, 'install', '--no-interaction', '--no-progress', '--no-scripts'], $default);
         check(file_get_contents($default . '/' . $name) === $before, 'Existing PHPStan config changed.');
-        check($name === 'phpstan.neon.dist' || !file_exists($default . '/phpstan.neon.dist'), 'Shadow PHPStan config created.');
+        check($name === 'phpstan.neon' || !file_exists($default . '/phpstan.neon'), 'Shadow PHPStan config created.');
         unlink($default . '/' . $name);
-        rename($default . '/original-phpstan.neon', $default . '/phpstan.neon.dist');
+        rename($default . '/original-phpstan.neon', $default . '/phpstan.neon');
     }
 
-    unlink($default . '/phpcs.xml.dist');
-    unlink($default . '/phpstan.neon.dist');
+    unlink($default . '/phpcs.xml');
+    unlink($default . '/phpstan.neon');
     run([$composer, 'install', '--no-interaction', '--no-progress', '--no-scripts'], $default);
     check(configurations($default) === $original, 'No-op install did not recreate missing files.');
     echo "PASS all existing config names preserved and missing files restored by no-op --no-scripts install\n";
@@ -178,16 +179,16 @@ CODE);
     run([$composer, 'install', '--no-dev', '--no-interaction', '--no-progress', '--no-scripts'], $production);
     checkNoConfigurations($production, '--no-dev created configuration.');
 
-    unlink($default . '/phpcs.xml.dist');
-    unlink($default . '/phpstan.neon.dist');
+    unlink($default . '/phpcs.xml');
+    unlink($default . '/phpstan.neon');
     run([$composer, 'install', '--no-plugins', '--no-interaction', '--no-progress', '--no-scripts'], $default);
     checkNoConfigurations($default, '--no-plugins created configuration.');
     run([$composer, 'install', '--no-interaction', '--no-progress', '--no-scripts'], $default);
     check(configurations($default) === $original, 'Re-enabling plugin did not restore configuration.');
     echo "PASS fresh --no-dev and disabled plugins do not generate configuration\n";
 
-    unlink($default . '/phpcs.xml.dist');
-    unlink($default . '/phpstan.neon.dist');
+    unlink($default . '/phpcs.xml');
+    unlink($default . '/phpstan.neon');
     rename($default . '/src', $default . '/application');
     rename($default . '/tests', $default . '/spec');
     $output = run([$composer, 'install', '--no-interaction', '--no-progress', '--no-scripts'], $default);
@@ -239,7 +240,7 @@ CODE);
     $upgrade = $workspace . '/upgrade';
     fixture($upgrade, $legacy);
     run([$composer, 'update', '--no-interaction', '--no-progress', '--no-scripts'], $upgrade);
-    check(!file_exists($upgrade . '/phpcs.xml.dist'), 'Legacy library unexpectedly configured consumer.');
+    check(!file_exists($upgrade . '/phpcs.xml'), 'Legacy library unexpectedly configured consumer.');
     $metadata = json_decode(file_get_contents($package . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
     $metadata['version'] = '2.0.0';
     writeJson($legacy . '/composer.json', (object) $metadata);

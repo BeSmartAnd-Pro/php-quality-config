@@ -5,7 +5,7 @@ Wspólne konfiguracje PHPCS, PHPStan i TwigCS dla projektów BeSmartAnd.Pro. PHP
 ## Instalacja
 
 ```sh
-composer require --dev besmartand-pro/php-quality-config:^2.0
+composer require --dev besmartand-pro/php-quality-config:^1.2
 ```
 
 Przy pierwszej instalacji zezwól Composerowi na uruchamianie pluginów:
@@ -29,8 +29,8 @@ W środowisku nieinteraktywnym ustaw wcześniej w głównym `composer.json`:
 Dopisz te wpisy do istniejącej konfiguracji, zachowując pozostałe pluginy.
 Plugin działa również bez Symfony i Flex. Po instalacji tworzy w root aplikacji:
 
-- `phpcs.xml.dist` z odwołaniem do reguł PHPCS w paczce;
-- `phpstan.neon.dist` z odwołaniem do `phpstan/base.neon`.
+- `phpcs.xml` z odwołaniem do reguł PHPCS w paczce;
+- `phpstan.neon` z odwołaniem do `phpstan/base.neon`.
 
 Oba pliki obejmują istniejące przy instalacji katalogi `src/` i `tests/`.
 Zacommituj je razem z `composer.json` i `composer.lock`. Reguły pozostają
@@ -45,12 +45,12 @@ php vendor/bin/phpstan analyse
 ```
 
 W IDE wskaż projektowy PHPCS i interpreter PHP, a jako standard wybierz plik
-`phpcs.xml.dist` lub automatyczne wykrywanie, jeśli integracja IDE je obsługuje.
+`phpcs.xml` lub automatyczne wykrywanie, jeśli integracja IDE je obsługuje.
 Przy Dockerze interpreter i mapowanie ścieżek muszą wskazywać ten sam projekt.
 
-## Istniejące projekty i aktualizacja z 1.x
+## Istniejące projekty i aktualizacja z wersji sprzed 1.2
 
-Wersja 2.x zmienia typ paczki z `library` na `composer-plugin`. Przy aktualizacji
+Wersja 1.2.0 zmienia typ paczki z `library` na `composer-plugin`. Przy aktualizacji
 trzeba dopuścić plugin w `allow-plugins`. Plugin sprawdza wszystkie domyślne
 nazwy konfiguracji obsługiwane przez narzędzia:
 
@@ -86,7 +86,8 @@ Wspólna baza PHPStan nie definiuje już `paths`: zakres należy do konfiguracji
 aplikacji. Jeśli wywołujesz bazę bezpośrednio przez `-c`, musisz przekazać ścieżki
 w CLI. Zalecane wywołanie to `php vendor/bin/phpstan analyse` z konfiguracją root.
 
-Późniejsze instalacje i aktualizacje nie przepisują istniejących plików.
+Od wersji 1.2.1 plugin tworzy konfiguracje bez końcówki `.dist`.
+Istniejące konfiguracje, w tym pliki `.dist`, zachowuje bez zmian.
 Dodając katalog testów po instalacji, dopisz go do obu konfiguracji.
 Usunięcie paczki pozostawia konfiguracje projektu; usuń lub zmień wtedy ich
 odwołania do paczki. `--no-plugins` wyłącza automatyczną konfigurację.
